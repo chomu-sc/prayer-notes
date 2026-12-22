@@ -127,6 +127,7 @@ textarea{box-sizing:border-box;max-height:60vh;overflow-y:auto;width:100%;min-he
 .ed{margin:4px 0 0;font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
 .ed s{text-decoration-color:var(--muted)}
 .tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;border:1px solid var(--line);font-size:.7rem;color:var(--muted)}
+.tag.sm{height:18px;padding:0 7px;border-radius:9px;font-size:.68rem}
 .s-DEL{background:var(--muted)}
 .dot.del{background:var(--muted)}
 .sortbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
@@ -341,7 +342,7 @@ function row(p,o){
   if(p.edits&&p.edits.length) meta+=`<span>수정됨</span>`;
   if(p.status) meta+=chip(p.status)+(isAns(p)?`<span>${fmtS(p.statusAt)} 응답</span>`:'');
   return `<li class="sw" data-id="${p.id}"><button class="sw-act" data-act="more" aria-label="더보기 메뉴" tabindex="-1">···</button>
-  <div class="sw-body" tabindex="0" aria-label="${esc(p.text)}. 옆으로 밀거나 Enter로 메뉴 열기">${o.bare?'':`<div class="meta">${meta}</div>`}<p class="txt">${esc(p.text)}</p>${o.bare?'':(p.note?`<p class="note"><b>응답 코멘트</b>${esc(p.note)}</p>`:'')}</div></li>`;
+  <div class="sw-body" tabindex="0" aria-label="${o.cat&&p.cat&&db.cats.includes(p.cat)?esc(p.cat)+' 분야. ':''}${esc(p.text)}. 옆으로 밀거나 Enter로 메뉴 열기">${o.bare?(o.cat&&p.cat&&db.cats.includes(p.cat)?`<div class="meta"><span class="tag sm">${esc(p.cat)}</span></div>`:''):`<div class="meta">${meta}</div>`}<p class="txt">${esc(p.text)}</p>${o.bare?'':(p.note?`<p class="note"><b>응답 코멘트</b>${esc(p.note)}</p>`:'')}</div></li>`;
 }
 function header(){
   const titles={personal:'개인 기도',intercession:'중보기도',archive:'응답 보관함',history:'개인 기도의 역사',trash:'휴지통',prefs:'설정'};
@@ -380,10 +381,10 @@ function vPersonal(){
     ${cats.map(c=>`<button data-act="cat" data-c="${esc(c)}" aria-pressed="${S.cat===c}">${esc(c)} ${list.filter(p=>p.cat===c).length}</button>`).join('')}
     ${none.length&&cats.length?`<button data-act="cat" data-c="none" aria-pressed="${S.cat==='none'}">분야 없음 ${none.length}</button>`:''}
     ${S.cat==='all'&&cats.length?`<button class="grp" data-act="group" aria-pressed="${grp}">분야별로 모아 보기</button>`:''}</div>`;
-  const ul=a=>`<ul class="list">${a.map(p=>row(p,{bare:true})).join('')}</ul>`;
+  const ul=(a,showCat)=>`<ul class="list">${a.map(p=>row(p,{bare:true,cat:showCat})).join('')}</ul>`;
   if(S.cat==='none') return h+ul(none);
   if(S.cat!=='all') return h+ul(list.filter(p=>p.cat===S.cat));
-  if(!grp) return h+ul(list);
+  if(!grp) return h+ul(list,true);
   return h+cats.map(c=>{const a=list.filter(p=>p.cat===c);return `<h2 class="cathead"><span>${esc(c)}</span><span>${a.length}</span></h2>${ul(a)}`;}).join('')
     +(none.length?`<h2 class="cathead"><span>분야 없음</span><span>${none.length}</span></h2>${ul(none)}`:'');
 }
