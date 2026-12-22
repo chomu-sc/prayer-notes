@@ -116,6 +116,7 @@ textarea{box-sizing:border-box;max-height:60vh;overflow-y:auto;width:100%;min-he
 .drawer button{height:48px;border:0;border-radius:10px;background:transparent;text-align:left;padding:0 12px;font-size:.98rem;display:flex;justify-content:space-between;align-items:center}
 .drawer button[aria-current="page"]{background:var(--surface-2);font-weight:700}
 .drawer small{color:var(--muted);font-variant-numeric:tabular-nums}
+.drawer .ver,.side .ver{margin:6px 12px 0;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .drawer hr{border:0;border-top:1px solid var(--line);margin:8px 4px}
 .toast{width:max-content;position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(152px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);border-radius:12px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:8px;font-size:.88rem;max-width:calc(100vw - 32px);box-shadow:var(--shadow)}
 .toast button{white-space:nowrap;flex:none;border:0;background:transparent;color:inherit;font-weight:700;height:36px;padding:0 10px;text-decoration:underline}
@@ -510,10 +511,12 @@ function sheet(html,onSubmit){
   const f=s.querySelector('textarea,input');f&&setTimeout(()=>f.focus(),30);
   return s;
 }
+/* bump APP_VER on every deploy so you can tell the new code is loaded */
+const APP_VER='1.2 (2026.12.22)';
 function navItems(){
   const cur=S.view==='person'?'intercession':S.view;
   const it=(v,l,c)=>`<button data-go="${v}" ${cur===v?'aria-current="page"':''}>${l}${c!=null?`<small>${c}</small>`:''}</button>`;
-  return `${it('personal','개인 기도',personalActive().length)}${it('intercession','중보기도',alivePeople().length+'명')}<hr>${it('archive','응답 보관함',archive().length)}${it('history','개인 기도의 역사',personalHist().length)}${it('trash','휴지통',trashed().length)}<hr>${it('prefs','설정')}`;
+  return `${it('personal','개인 기도',personalActive().length)}${it('intercession','중보기도',alivePeople().length+'명')}<hr>${it('archive','응답 보관함',archive().length)}${it('history','개인 기도의 역사',personalHist().length)}${it('trash','휴지통',trashed().length)}<hr>${it('prefs','설정')}<p class="ver">버전 ${APP_VER}</p>`;
 }
 const isDesk=()=>matchMedia('(min-width:1000px)').matches;
 const DETAIL_VIEWS=['personal','intercession','person','archive','history'];
